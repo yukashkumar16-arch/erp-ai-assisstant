@@ -1,108 +1,25 @@
 ﻿
-Movielibrary lib = new Movielibrary();
-Console.WriteLine(lib.AddMovie(new Movie("KAKA",150)));
-Console.WriteLine(lib.AddMovie(new Movie("Jilla",160)));
-Console.WriteLine(lib.AddMovie(new Movie("GTA", 170)));
-Console.WriteLine(lib.AddMovie(new Movie("KAKA", 150)));
-Console.WriteLine($"Movie Count is {lib.count}");
+MovieLibrary library = new MovieLibrary();
+library.Add(new Movie("Leo", 150m));
+library.Add(new Movie("Beast", 180m));
+library.Add(new Movie("Master", 250m));
 
-Console.WriteLine($"The Current Count is {lib.count}");
+Theatre theatre = new Theatre("PVR", 10);
+BookingDesk desk = new BookingDesk(library, theatre);
 
-lib.Remove("KAKA");
-
-Console.WriteLine($"The Current Count after remove is {lib.count}");
-
-
-Console.WriteLine($"Remove KAKA Again{lib.Remove("KAKA")}");
-Console.WriteLine($"Remove Kaithi{lib.Remove("Kaithi")}");
-
-Console.WriteLine($"Find KAKA {(lib.FindMovie("KAKA") == null ? "null" : "Found")}");
-
-Movie? Findresult = lib.FindMovie("Beast");
-
-if(Findresult != null)
-{
-    Console.WriteLine($"{Findresult.Title} Rs is {Findresult.Price}");
-}
-else
-{
-    Console.WriteLine($"Not Found");
-}
-
-Movie? FindMovie2 = lib.FindMovie("GTA");
-
-if(FindMovie2 != null)
-{
-    Console.WriteLine($"{FindMovie2.Title} Rs {FindMovie2.Price}");
-}
-else
-{
-    Console.WriteLine($"Not Found");
-}
-class Movielibrary
-{
-    private List<Movie> _movies = new List<Movie>();
-
-    public int count
-    {
-        get
-        { return _movies.Count; }
-    }
-
-    public bool AddMovie(Movie M1)
-    {
-        
-            foreach (Movie m in _movies)
-            {
-                if (m.Title == M1.Title)
-                {
-                    return false;
-                }
-                
-            }
-        
-            _movies.Add(M1);
-             return true;
-
-    }
-
-    public Movie? FindMovie(string title)
-    {
-        foreach(Movie m in _movies)
-        {
-            if(m.Title == title)
-            {
-                return m;
-            }
-        }
-        return null;
-    }
-
-    public bool Remove(String title)
-    {
-        Movie? m = FindMovie(title);
-
-        if(m != null)
-        {
-            _movies.Remove(m);
-            return true;
-        }
-        else
-        {
-             return false;
-        }
-
-    }
-
-}
+Console.WriteLine(desk.Book("Leo", 2, 25));
+Console.WriteLine(desk.Book("Kaithi", 1, 25));
+Console.WriteLine(desk.Book("Beast", 3, 11));
+Console.WriteLine(desk.Book("Master", 0, 30));
+Console.WriteLine(desk.Book("Master", 1, 121));
+Console.WriteLine(desk.Book("Master", 1, 60));
+Console.WriteLine(desk.Book("Leo", 5, 30));
+Console.WriteLine(desk.Book("Leo", 4, 30));
 
 class Movie
 {
-
     public string Title { get; set; }
-
     private decimal _price;
-
     public decimal Price
     {
         get { return _price; }
@@ -110,7 +27,7 @@ class Movie
         {
             if (value < 0)
             {
-                throw new ArgumentException("Value cannot be negative");
+                throw new ArgumentException("Price can't be negative");
             }
             _price = value;
         }
@@ -121,9 +38,157 @@ class Movie
         Title = title;
         Price = price;
     }
-
-
-
-
 }
 
+class MovieLibrary
+{
+    private List<Movie> _movies = new List<Movie>();
+
+    public int Count
+    {
+        get { return _movies.Count; }
+    }
+
+    public bool Add(Movie movie)
+    {
+        foreach (Movie m in _movies)
+        {
+            if (m.Title == movie.Title)
+            {
+                return false;
+            }
+        }
+        _movies.Add(movie);
+        return true;
+    }
+
+    public Movie? Find(string title)
+    {
+        foreach (Movie m in _movies)
+        {
+            if (m.Title == title)
+            {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    public bool Remove(string title)
+    {
+        Movie? movie = Find(title);
+        if (movie == null)
+        {
+            return false;
+        }
+        _movies.Remove(movie);
+        return true;
+    }
+}
+
+class Theatre
+{
+    public string Name { get; }
+    private int _seats;
+
+    public int SeatsLeft
+    {
+        get { return _seats; }
+    }
+
+    public Theatre(string name, int seats)
+    {
+        Name = name;
+        _seats = seats;
+    }
+
+    public bool BookSeats(int count)
+    {
+        if (count <= 0 || count > _seats)
+        {
+            return false;
+        }
+        _seats = _seats - count;
+        return true;
+    }
+}
+
+
+class BookingDesk
+{
+    private MovieLibrary _movielibrary;
+
+    private Theatre _theatre;
+
+    
+
+    public BookingDesk(MovieLibrary movlib,Theatre Theatre)
+    {
+        _movielibrary = movlib;
+        _theatre = Theatre;
+    }
+    private decimal Bookingrate(int age)
+    {
+        if(age < 12)
+        {
+            return 0.5m;
+        }
+        else if(age >= 60)
+        {
+            return 0.2m;
+        }
+        else
+        {
+            return 0m;
+        }
+
+    }
+
+    private decimal CalculateBill(decimal price,int tickets,decimal rate)
+    {
+        decimal subtotal = price * tickets;
+        decimal Newtotal = subtotal - subtotal * rate;
+        decimal gst = Newtotal * 18 / 100;
+        decimal total = Newtotal + gst;
+
+        return Math.Round(total,2);
+    }
+
+    public string Book(string title,int tickets,int age)
+    {
+        
+        Movie? m = _movielibrary.Find(title);
+
+        if(m == null)
+        {
+            return "Movie not found";
+        }
+        
+        if(tickets < 1 || tickets > 10)
+        {
+            return "Invalid ticket";
+        }
+
+        if(age < 0 || age > 120)
+        {
+            return "Invalid age";
+        }
+
+        decimal rate = Bookingrate(age);
+        decimal total = CalculateBill(m.Price,tickets,rate);
+
+        if(!_theatre.BookSeats(tickets))
+        {
+             return "Tickets not available";
+        }
+        else
+        {
+            
+                return $"Booked : {m.Title} x {tickets} = Rs {total:F2}, Seats Left {_theatre.SeatsLeft}";
+       
+        }
+
+        return "Check Pass";
+    }
+
+}

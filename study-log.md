@@ -39,3 +39,5 @@
    movie library class to add the list or omitcheck
 
    #26-11-2026 Learned new class and its list it has add remove and find methods.
+
+   #27/28 -11-2026 Learned creating multiple class and using it methods and other class as object.
