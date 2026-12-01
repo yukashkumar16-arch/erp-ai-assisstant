@@ -43,3 +43,5 @@
    #27/28 -11-2026 Learned creating multiple class and using it methods and other class as object.
 
    #29- learned catch and try catch can handle only its own type exception else error is occuring. and learned parse it convert string number to number
+
+   #01-12-2026 Learn the linq and lamda
