@@ -1,92 +1,98 @@
-﻿using System.Security.Cryptography.X509Certificates;
+﻿
 
-MovieLibrary lib = new MovieLibrary();
-lib.Add(new Movie("Leo", 150m));
-lib.Add(new Movie("Beast", 180m));
-lib.Add(new Movie("Master", 250m));
-lib.Add(new Movie("Kaithi", 120m));
+Inventory inv = new Inventory();
 
-// Predict each result first, then print it:
-// CheaperThan(160m), TotalPrice(), MostExpensive()
+inv.Addproduct(new Product("aaa",130m));
+inv.Addproduct(new Product("bbb",150m));
+inv.Addproduct(new Product("ccc",160m));
+inv.Addproduct(new Product("ddd",170m));
+inv.Addproduct(new Product("eee",180m));
+inv.Addproduct(new Product("fff",190m));
+inv.Addproduct(new Product("ggg",200m));
 
-foreach (Movie m in lib.CheaperThan(160m))
+
+Console.WriteLine($"{inv.total()}");
+
+foreach(Product p in inv.Cheaperthan(160m))
 {
-    Console.WriteLine(m.Title);
+    Console.WriteLine($"{p.Name}");
 }
 
-Movie? top = lib.MostExpensive();
-if (top != null)
+try
 {
-    Console.WriteLine($"Most expensive: {top.Title} Rs {top.Price}");
+    
+Product prod1 = new Product("fff",-5);
+
 }
-else
+catch(ArgumentException exe)
 {
-    Console.WriteLine("No movies");
+    Console.WriteLine($"{exe.Message}");
 }
 
-MovieLibrary empty = new MovieLibrary();
-// Predict: MostExpensive() on the empty
-Movie? none = empty.MostExpensive();
-Console.WriteLine(none == null ? "No movies" : none.Title);
 
-class Movie
+class Product
 {
-    public string Title { get; set; }
+    public string Name {get; set;}
+
     private decimal _price;
 
     public decimal Price
     {
-        get { return _price; }
+        get
+        {
+          return  _price;
+        }
         set
         {
-            if (value < 0)
+            if(value < 0)
             {
-                throw new ArgumentException("Price can't be negative");
+                throw new ArgumentException("Value cannot be negative");
             }
             _price = value;
         }
     }
 
-    public Movie(string title, decimal price)
+    public Product(string name,decimal price)
     {
-        Title = title;
+        Name = name;
         Price = price;
     }
+
 }
 
-class MovieLibrary
+class Inventory
 {
-    private List<Movie> _movies = new List<Movie>();
+    private List<Product> products = new List<Product>();
 
-    public bool Add(Movie movie)
+    public bool Addproduct(Product P)
     {
-        foreach (Movie m in _movies)
+        if(products.Any(p=>p.Name == P.Name))
         {
-            if (m.Title == movie.Title)
-            {
-                return false;
-            }
+            return false;
         }
-        _movies.Add(movie);
-        return true;
+        
+        else
+        {
+            products.Add(P);
+            return true;
+        }
     }
 
-    public List<Movie> CheaperThan(decimal max)
+    public Product? FindMovie(string name)
     {
-        List<Movie> Mov = _movies.Where(m => m.Price < max).ToList();
-        return Mov;
+        return products.FirstOrDefault(m=>m.Name == name);
     }
 
-    public decimal TotalPrice()
+    public List<Product> Cheaperthan(decimal max)
     {
-        decimal total = _movies.Sum(m => m.Price);
-        return total;
+        
+        var list = products.Where(m=>m.Price < max).ToList();
+        return list;
     }
-    
-    public Movie? MostExpensive()
+    public decimal total()
     {
-        Movie Mov = _movies.OrderByDescending(m=>m.Price).FirstOrDefault();
-        return Mov;
+        decimal sum = products.Sum(p=>p.Price);
+        return sum;
     }
 
 }
